@@ -162,7 +162,15 @@ margin-bottom:5px;
 <p id="settingsResult"></p>
 
 <hr>
-<h2>Гишүүдийн мэдээлэл</h2>
+<h2>💳 Төлбөрийн хүсэлтүүд</h2>
+
+<button id="refreshPayments">
+Хүсэлт шинэчлэх
+</button>
+
+<div id="paymentRequests"></div>
+
+<hr><h2>Гишүүдийн мэдээлэл</h2>
 
 <input id="search" placeholder="Имэйл эсвэл UID-аар хайх">
 
@@ -259,6 +267,7 @@ el("adminPanel").hidden = false;
 
 await loadUsers();
 await loadSettings();
+await loadPayments();
 }catch(error){
 el("status").textContent = "Админ эрх шалгахад алдаа гарлаа.";
 }
@@ -545,6 +554,57 @@ el("saveSettings").onclick = async () => {
   }finally{
     el("saveSettings").disabled = false;
   }
-};</script>
+};
+async function loadPayments(){
+
+  const box = el("paymentRequests");
+  box.textContent = "Хүсэлт уншиж байна...";
+
+  try{
+
+    const snap = await getDocs(
+      collection(db,"paymentRequests")
+    );
+
+    box.textContent = "";
+
+    if(snap.empty){
+      box.textContent = "Төлбөрийн хүсэлт байхгүй.";
+      return;
+    }
+
+    snap.forEach(item => {
+
+      const p = item.data();
+
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:#151515;border:1px solid #d4af37;border-radius:15px;padding:15px;margin:12px 0;";
+
+      const info = document.createElement("p");
+
+      info.style.whiteSpace = "pre-line";
+
+      info.textContent =
+        "Хэрэглэгч: " + p.email +
+        "\nVIP хугацаа: " + p.days + " хоног" +
+        "\nТөлбөр: " + p.amount + "₮" +
+        "\nТөлөв: " + p.status;
+
+      card.appendChild(info);
+      box.appendChild(card);
+
+    });
+
+  }catch(error){
+
+    box.textContent = "Алдаа: " + error.message;
+
+  }
+
+}
+
+el("refreshPayments").onclick = loadPayments;</script>
 </body>
 </html>
