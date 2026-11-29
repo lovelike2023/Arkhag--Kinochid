@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP эрх | Архаг Киночид</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+background:#080808;
+color:white;
+font-family:Arial,sans-serif;
+margin:0;
+padding:20px;
+}
+.container{
+max-width:500px;
+margin:auto;
+}
+h1,h2{color:#d4af37}
+h1{text-align:center;font-size:26px}
+.subtitle{text-align:center;color:#aaa}
+.plan{
+background:#151515;
+border:1px solid #d4af37;
+border-radius:18px;
+padding:20px;
+margin:15px 0;
+text-align:center;
+}
+.price{
+font-size:32px;
+font-weight:bold;
+color:#d4af37;
+margin:15px 0;
+}
+button{
+width:100%;
+padding:14px;
+background:#d4af37;
+color:black;
+border:0;
+border-radius:10px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+.best{
+background:#d4af37;
+color:black;
+padding:6px 15px;
+border-radius:20px;
+font-weight:bold;
+}
+.info{
+background:#151515;
+border:1px solid #444;
+border-radius:15px;
+padding:20px;
+margin-top:20px;
+line-height:1.7;
+}
+a{color:#d4af37;text-decoration:none}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>👑 АРХАГ КИНОЧИД VIP</h1>
+<p class="subtitle">VIP багцаа сонгон кино үзээрэй</p>
+
+<div class="plan">
+<h2>7 хоног</h2>
+<div class="price">3,000₮</div>
+<button onclick="choose(7,3000)">VIP эрх авах</button>
+</div>
+
+<div class="plan">
+<h2>30 хоног</h2>
+<div class="price">5,000₮</div>
+<button onclick="choose(30,5000)">VIP эрх авах</button>
+</div>
+
+<div class="plan">
+<span class="best">ХАМГИЙН АШИГТАЙ</span>
+<h2>360 хоног</h2>
+<div class="price">10,000₮</div>
+<button onclick="choose(360,10000)">VIP эрх авах</button>
+</div>
+
+<div class="info" id="payment" hidden>
+<h2>Төлбөрийн мэдээлэл</h2>
+<p id="selected"></p>
+<p>Төлбөрийн дансны мэдээлэл удахгүй нэмэгдэнэ.</p>
+<p>Төлбөр баталгаажсаны дараа админ таны VIP эрхийг идэвхжүүлнэ.</p>
+<a href="login.html">Бүртгүүлэх / Нэвтрэх</a>
+</div>
+
+<p style="text-align:center">
+<a href="index.html">← Нүүр хуудас руу буцах</a>
+</p>
+
+</div>
+
+<script>
+function choose(days,price){
+document.getElementById("selected").textContent =
+days+" хоногийн VIP эрх — "+
+price.toLocaleString()+"₮";
+
+document.getElementById("payment").hidden=false;
+
+document.getElementById("payment").scrollIntoView({
+behavior:"smooth"
+});
+}
+</script>
+
+</body>
+</html>
