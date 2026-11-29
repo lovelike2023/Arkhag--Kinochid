@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="mn">
 <head>
@@ -46,6 +47,10 @@ font-size:16px;
 font-weight:bold;
 cursor:pointer;
 }
+button:disabled{
+opacity:0.5;
+cursor:default;
+}
 .best{
 background:#d4af37;
 color:black;
@@ -60,6 +65,7 @@ border-radius:15px;
 padding:20px;
 margin-top:20px;
 line-height:1.7;
+overflow-wrap:anywhere;
 }
 a{color:#d4af37;text-decoration:none}
 </style>
@@ -71,30 +77,46 @@ a{color:#d4af37;text-decoration:none}
 <h1>👑 АРХАГ КИНОЧИД VIP</h1>
 <p class="subtitle">VIP багцаа сонгон кино үзээрэй</p>
 
+<p id="status" class="subtitle">
+VIP үнэ уншиж байна...
+</p>
+
 <div class="plan">
 <h2>7 хоног</h2>
-<div class="price">3,000₮</div>
-<button onclick="choose(7,3000)">VIP эрх авах</button>
+<div class="price" id="price7">—</div>
+<button id="btn7" disabled>VIP эрх авах</button>
 </div>
 
 <div class="plan">
 <h2>30 хоног</h2>
-<div class="price">5,000₮</div>
-<button onclick="choose(30,5000)">VIP эрх авах</button>
+<div class="price" id="price30">—</div>
+<button id="btn30" disabled>VIP эрх авах</button>
 </div>
 
 <div class="plan">
 <span class="best">ХАМГИЙН АШИГТАЙ</span>
 <h2>360 хоног</h2>
-<div class="price">10,000₮</div>
-<button onclick="choose(360,10000)">VIP эрх авах</button>
+<div class="price" id="price360">—</div>
+<button id="btn360" disabled>VIP эрх авах</button>
 </div>
 
 <div class="info" id="payment" hidden>
 <h2>Төлбөрийн мэдээлэл</h2>
+
 <p id="selected"></p>
-<p>Төлбөрийн дансны мэдээлэл удахгүй нэмэгдэнэ.</p>
+
+<div id="bankInfo" hidden>
+<p>Банк: <strong id="bankName"></strong></p>
+<p>Дансны дугаар: <strong id="bankAccount"></strong></p>
+<p>Данс эзэмшигч: <strong id="accountName"></strong></p>
+</div>
+
+<p id="bankMessage">
+Төлбөрийн дансны мэдээлэл удахгүй нэмэгдэнэ.
+</p>
+
 <p>Төлбөр баталгаажсаны дараа админ таны VIP эрхийг идэвхжүүлнэ.</p>
+
 <a href="login.html">Бүртгүүлэх / Нэвтрэх</a>
 </div>
 
@@ -104,18 +126,141 @@ a{color:#d4af37;text-decoration:none}
 
 </div>
 
-<script>
-function choose(days,price){
-document.getElementById("selected").textContent =
-days+" хоногийн VIP эрх — "+
-price.toLocaleString()+"₮";
+<script type="module">
 
-document.getElementById("payment").hidden=false;
+import {
+initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-document.getElementById("payment").scrollIntoView({
+import {
+getFirestore,
+doc,
+onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyDuxDfUT4LAJpC6yD8YWsWjxoMFBUXi3zM",
+authDomain: "arkhag-kinochid.firebaseapp.com",
+projectId: "arkhag-kinochid",
+storageBucket: "arkhag-kinochid.firebasestorage.app",
+messagingSenderId: "518447696617",
+appId: "1:518447696617:web:3a4f73258f3a72f90a7e78"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const el = id => document.getElementById(id);
+
+const plans = [7,30,360];
+
+let settings = null;
+let selectedDays = null;
+
+function money(price){
+return price.toLocaleString("en-US")+"₮";
+}
+
+function showError(){
+settings = null;
+
+el("status").textContent =
+"VIP мэдээлэл уншихад алдаа гарлаа. Хуудсаа шинэчилнэ үү.";
+
+plans.forEach(days => {
+el("price"+days).textContent = "—";
+el("btn"+days).disabled = true;
+});
+
+el("payment").hidden = true;
+}
+
+function updatePayment(){
+
+if(!settings || !selectedDays) return;
+
+el("selected").textContent =
+selectedDays+" хоногийн VIP эрх — "+
+money(settings["price"+selectedDays]);
+
+const bankName = settings.bankName || "";
+const bankAccount = settings.bankAccount || "";
+const accountName = settings.accountName || "";
+
+const hasBank = Boolean(
+bankName.trim() &&
+bankAccount.trim() &&
+accountName.trim()
+);
+
+el("bankName").textContent = bankName;
+el("bankAccount").textContent = bankAccount;
+el("accountName").textContent = accountName;
+
+el("bankInfo").hidden = !hasBank;
+el("bankMessage").hidden = hasBank;
+
+}
+
+function choose(days){
+
+if(!settings) return;
+
+selectedDays = days;
+
+updatePayment();
+
+el("payment").hidden = false;
+
+el("payment").scrollIntoView({
 behavior:"smooth"
 });
+
 }
+
+plans.forEach(days => {
+el("btn"+days).onclick = () => choose(days);
+});
+
+onSnapshot(doc(db,"settings","vip"), snap => {
+
+if(!snap.exists()){
+showError();
+return;
+}
+
+const data = snap.data();
+
+const valid = plans.every(days => {
+const price = data["price"+days];
+return Number.isSafeInteger(price) && price > 0;
+});
+
+if(!valid){
+showError();
+return;
+}
+
+settings = data;
+
+plans.forEach(days => {
+
+el("price"+days).textContent =
+money(settings["price"+days]);
+
+el("btn"+days).disabled = false;
+
+});
+
+el("status").textContent = "";
+
+updatePayment();
+
+}, error => {
+console.error(error);
+showError();
+});
+
 </script>
 
 </body>
