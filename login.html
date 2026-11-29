@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Нэвтрэх | Архаг Киночид</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+background:#080808;
+color:white;
+font-family:Arial,sans-serif;
+margin:0;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+.card{
+width:100%;
+max-width:400px;
+background:#151515;
+border:1px solid #d4af37;
+border-radius:20px;
+padding:25px;
+text-align:center;
+}
+h1{color:#d4af37;font-size:25px}
+p{color:#aaa}
+input{
+width:100%;
+padding:15px;
+margin:8px 0;
+background:#222;
+border:1px solid #444;
+border-radius:10px;
+color:white;
+font-size:16px;
+}
+button{
+width:100%;
+padding:14px;
+margin:7px 0;
+border:none;
+border-radius:10px;
+background:#d4af37;
+color:black;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+.outline{
+background:transparent;
+border:1px solid #d4af37;
+color:#d4af37;
+}
+a{color:#d4af37;text-decoration:none}
+#message{
+font-size:14px;
+overflow-wrap:anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h1>🎬 АРХАГ КИНОЧИД</h1>
+<p>Кино ертөнцөөр хамтдаа</p>
+
+<div id="authForm">
+<input type="email" id="email" placeholder="Имэйл хаяг">
+<input type="password" id="password" placeholder="Нууц үг">
+
+<button id="login">Нэвтрэх</button>
+<button id="register" class="outline">Бүртгүүлэх</button>
+<button id="reset" class="outline">Нууц үг мартсан?</button>
+</div>
+
+<div id="account" hidden>
+<h2>Тавтай морил!</h2>
+<p id="userEmail"></p>
+<button id="logout">Гарах</button>
+</div>
+
+<p id="message"></p>
+
+<a href="index.html">← Нүүр хуудас руу буцах</a>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+getAuth,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+sendPasswordResetEmail,
+signOut,
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyDuxDfUT4LAJpC6yD8YWsWjxoMFBUXi3zM",
+authDomain: "arkhag-kinochid.firebaseapp.com",
+projectId: "arkhag-kinochid",
+storageBucket: "arkhag-kinochid.firebasestorage.app",
+messagingSenderId: "518447696617",
+appId: "1:518447696617:web:3a4f73258f3a72f90a7e78"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const message = document.getElementById("message");
+
+function showMessage(text,success=false){
+message.textContent=text;
+message.style.color=success?"#70e090":"#ff7777";
+}
+
+document.getElementById("register").onclick=async()=>{
+if(password.value.length<6){
+showMessage("Нууц үг хамгийн багадаа 6 тэмдэгттэй байна.");
+return;
+}
+try{
+await createUserWithEmailAndPassword(auth,email.value.trim(),password.value);
+showMessage("Амжилттай бүртгүүллээ!",true);
+}catch(error){
+showMessage("Бүртгүүлэхэд алдаа гарлаа: "+error.code);
+}
+};
+
+document.getElementById("login").onclick=async()=>{
+try{
+await signInWithEmailAndPassword(auth,email.value.trim(),password.value);
+showMessage("Амжилттай нэвтэрлээ!",true);
+}catch(error){
+showMessage("Нэвтрэхэд алдаа гарлаа. Имэйл, нууц үгээ шалгана уу.");
+}
+};
+
+document.getElementById("reset").onclick=async()=>{
+try{
+await sendPasswordResetEmail(auth,email.value.trim());
+showMessage("Нууц үг сэргээх хүсэлт илгээгдлээ. Имэйлээ шалгана уу.",true);
+}catch(error){
+showMessage("Имэйл хаягаа шалгана уу.");
+}
+};
+
+document.getElementById("logout").onclick=async()=>{
+try{
+await signOut(auth);
+showMessage("Амжилттай гарлаа.",true);
+}catch(error){
+showMessage("Гарахад алдаа гарлаа.");
+}
+};
+
+onAuthStateChanged(auth,user=>{
+document.getElementById("authForm").hidden=!!user;
+document.getElementById("account").hidden=!user;
+document.getElementById("userEmail").textContent=user?user.email:"";
+if(user)password.value="";
+});
+
+</script>
+</body>
+</html>
