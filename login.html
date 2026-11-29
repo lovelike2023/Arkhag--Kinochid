@@ -1,5 +1,4 @@
-
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="mn">
 <head>
 <meta charset="UTF-8">
@@ -83,6 +82,11 @@ overflow-wrap:anywhere;
 <div id="account" hidden>
 <h2>Тавтай морил!</h2>
 <p id="userEmail"></p>
+
+<a id="adminLink" href="admin.html" hidden>
+⚙️ Админ удирдлага
+</a>
+
 <button id="logout">Гарах</button>
 </div>
 
@@ -93,7 +97,9 @@ overflow-wrap:anywhere;
 
 <script type="module">
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
 getAuth,
@@ -103,6 +109,13 @@ sendPasswordResetEmail,
 signOut,
 onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+getFirestore,
+doc,
+getDoc,
+setDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
 apiKey: "AIzaSyDuxDfUT4LAJpC6yD8YWsWjxoMFBUXi3zM",
@@ -115,10 +128,12 @@ appId: "1:518447696617:web:3a4f73258f3a72f90a7e78"
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const vipDb = getFirestore(app);
 
 const email = document.getElementById("email");
 const password = document.getElementById("password");
 const message = document.getElementById("message");
+const adminLink = document.getElementById("adminLink");
 
 function showMessage(text,success=false){
 message.textContent=text;
@@ -131,7 +146,9 @@ showMessage("Нууц үг хамгийн багадаа 6 тэмдэгттэй 
 return;
 }
 try{
-await createUserWithEmailAndPassword(auth,email.value.trim(),password.value);
+await createUserWithEmailAndPassword(
+auth,email.value.trim(),password.value
+);
 showMessage("Амжилттай бүртгүүллээ!",true);
 }catch(error){
 showMessage("Бүртгүүлэхэд алдаа гарлаа: "+error.code);
@@ -140,7 +157,9 @@ showMessage("Бүртгүүлэхэд алдаа гарлаа: "+error.code);
 
 document.getElementById("login").onclick=async()=>{
 try{
-await signInWithEmailAndPassword(auth,email.value.trim(),password.value);
+await signInWithEmailAndPassword(
+auth,email.value.trim(),password.value
+);
 showMessage("Амжилттай нэвтэрлээ!",true);
 }catch(error){
 showMessage("Нэвтрэхэд алдаа гарлаа. Имэйл, нууц үгээ шалгана уу.");
@@ -165,41 +184,76 @@ showMessage("Гарахад алдаа гарлаа.");
 }
 };
 
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-const vipDb = getFirestore();
-
 onAuthStateChanged(auth, async user => {
-  document.getElementById("authForm").hidden = !!user;
-  document.getElementById("account").hidden = !user;
 
-  const emailBox = document.getElementById("userEmail");
-  emailBox.textContent = user ? user.email : "";
+document.getElementById("authForm").hidden = !!user;
+document.getElementById("account").hidden = !user;
 
-  if (!user) return;
+adminLink.hidden = true;
 
-  password.value = "";
+const emailBox = document.getElementById("userEmail");
+emailBox.textContent = user ? user.email : "";
 
-  try {
-    const snap = await getDoc(doc(vipDb, "users", user.uid));
+if (!user) return;
 
-    if (auth.currentUser?.uid !== user.uid) return;
+password.value = "";
 
-    const data = snap.exists() ? snap.data() : {};
+const userRef = doc(vipDb, "users", user.uid);
 
-    if (data.vip === true &&
-        data.vipUntil &&
-        data.vipUntil.toMillis() > Date.now()) {
-      emailBox.textContent = user.email + " 👑 VIP гишүүн";
-    } else {
-      emailBox.textContent = user.email + " | Энгийн гишүүн";
-    }
-  } catch (error) {
-    console.error(error);
-    if (auth.currentUser?.uid === user.uid) {
-      emailBox.textContent = user.email + " | Эрх шалгахад алдаа гарлаа";
-    }
-  }
+let profileError = false;
+
+try {
+
+if (user.email) {
+await setDoc(userRef, {
+email: user.email
+}, { merge: true });
+}
+
+} catch (error) {
+console.error("Profile save error:", error);
+profileError = true;
+}
+
+if (auth.currentUser !== user) return;
+
+try {
+
+const snap = await getDoc(userRef);
+
+if (auth.currentUser !== user) return;
+
+const data = snap.exists() ? snap.data() : {};
+
+if (
+data.vip === true &&
+data.vipUntil &&
+data.vipUntil.toMillis() > Date.now()
+) {
+emailBox.textContent = user.email + " 👑 VIP гишүүн";
+} else {
+emailBox.textContent = user.email + " | Энгийн гишүүн";
+}
+
+if (data.admin === true) {
+adminLink.hidden = false;
+}
+
+if (profileError) {
+emailBox.textContent += " | Имэйл хадгалахад алдаа гарлаа";
+}
+
+} catch (error) {
+
+console.error(error);
+
+if (auth.currentUser === user) {
+emailBox.textContent =
+user.email + " | Эрх шалгахад алдаа гарлаа";
+}
+
+}
+
 });
 
 </script>
