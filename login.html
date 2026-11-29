@@ -102,7 +102,18 @@ style="background:#222;border:1px solid #d4af37;border-radius:12px;padding:15px;
 ⚙️ Админ удирдлага
 </a>
 
-<button id="logout">Гарах</button>
+<div id="paymentHistory"
+style="background:#222;border:1px solid #d4af37;border-radius:12px;padding:15px;margin:15px 0;">
+
+<h3 style="color:#d4af37">
+💳 Миний төлбөрийн түүх
+</h3>
+
+<div id="myPayments">
+Төлбөрийн мэдээлэл уншиж байна...
+</div>
+
+</div><button id="logout">Гарах</button>
 </div>
 
 <p id="message"></p>
@@ -129,7 +140,11 @@ import {
 getFirestore,
 doc,
 getDoc,
-setDoc
+setDoc,
+collection,
+query,
+where,
+getDocs
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -214,7 +229,70 @@ if (!user) return;
 password.value = "";
 
 const userRef = doc(vipDb, "users", user.uid);
+const paymentBox = document.getElementById("myPayments");
 
+paymentBox.textContent = "Уншиж байна...";
+
+try {
+const paymentQuery = query(
+collection(vipDb, "paymentRequests"),
+where("uid", "==", user.uid)
+);
+
+const payments = await getDocs(paymentQuery);
+
+if (auth.currentUser !== user) return;
+
+paymentBox.textContent = "";
+
+if (payments.empty) {
+paymentBox.textContent = "Төлбөрийн түүх байхгүй.";
+}
+
+const items = payments.docs.sort((a, b) =>
+(b.data().createdAt?.toMillis() || 0) -
+(a.data().createdAt?.toMillis() || 0)
+);
+
+items.forEach(item => {
+const p = item.data();
+
+const card = document.createElement("div");
+
+card.style.cssText =
+"border-bottom:1px solid #444;padding:12px 0;white-space:pre-line;";
+
+let status = "⏳ Хүлээгдэж байна";
+let color = "#d4af37";
+
+if (p.status === "approved") {
+status = "✓ Баталгаажсан";
+color = "#70e090";
+}
+
+if (p.status === "rejected") {
+status = "✕ Татгалзсан";
+color = "#ff7777";
+}
+
+card.style.color = color;
+
+card.textContent =
+p.days + " хоногийн VIP\n" +
+p.amount.toLocaleString() + "₮\n" +
+status;
+
+paymentBox.appendChild(card);
+});
+
+} catch (error) {
+if (auth.currentUser === user) {
+paymentBox.textContent =
+"Төлбөрийн түүх уншихад алдаа гарлаа.";
+}
+}
+
+if (auth.currentUser !== user) return;
 let profileError = false;
 
 try {
