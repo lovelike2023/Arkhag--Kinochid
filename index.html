@@ -393,6 +393,45 @@ if(match)count++;
 document.getElementById('empty').style.display=count?'none':'block';
 }
 </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
+const firebaseConfig = {
+  apiKey: "AIzaSyDuxDfUT4LAJpC6yD8YWsWjxoMFBUXi3zM",
+  authDomain: "arkhag-kinochid.firebaseapp.com",
+  projectId: "arkhag-kinochid",
+  storageBucket: "arkhag-kinochid.firebasestorage.app",
+  messagingSenderId: "518447696617",
+  appId: "1:518447696617:web:3a4f73258f3a72f90a7e78"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.isVIP = false;
+
+onAuthStateChanged(auth, async user => {
+  window.isVIP = false;
+
+  if (!user) return;
+
+  try {
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    const data = snap.exists() ? snap.data() : {};
+
+    window.isVIP = data.vip === true &&
+      !!data.vipUntil &&
+      data.vipUntil.toMillis() > Date.now();
+
+  } catch (error) {
+    console.error(error);
+  }
+});
+</script>
 </body>
 </html>
