@@ -1,0 +1,376 @@
+ <!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архаг Киночид - Админ</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: #0d0d0d;
+  color: white;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+h1, h2 {
+  color: #e6b94e;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.panel {
+  background: #191919;
+  border: 1px solid #55451f;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+
+input, button, select {
+  padding: 12px;
+  margin: 5px 0;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+input, select {
+  background: #262626;
+  color: white;
+  border: 1px solid #555;
+  width: 100%;
+}
+
+button {
+  background: #e6b94e;
+  color: black;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  margin-right: 5px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.danger {
+  background: #b72c2c;
+  color: white;
+}
+
+a {
+  color: #e6b94e;
+}
+
+.uid {
+  overflow-wrap: anywhere;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.active {
+  color: #58dc83;
+}
+
+.inactive {
+  color: #ff7777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>АРХАГ КИНОЧИД</h1>
+<h2>Админ удирдлага</h2>
+
+<a href="index.html">← Нүүр хуудас</a>
+
+<p id="status">Админ эрх шалгаж байна...</p>
+
+<div id="adminPanel" hidden>
+
+<div class="panel">
+<h2>VIP эрх олгох</h2>
+
+<input id="uid" placeholder="Хэрэглэгчийн UID">
+
+<select id="days">
+  <option value="7">7 хоног</option>
+  <option value="30" selected>30 хоног</option>
+  <option value="90">90 хоног</option>
+</select>
+
+<button id="grant">VIP эрх өгөх / сунгах</button>
+
+<button id="logout">Гарах</button>
+
+<p id="result"></p>
+</div>
+
+<div class="panel">
+<h2>Гишүүдийн VIP мэдээлэл</h2>
+<button id="refresh">Шинэчлэх</button>
+<div id="users"></div>
+</div>
+
+</div>
+</div>
+
+<script type="module">
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  getDocs,
+  collection,
+  runTransaction,
+  setDoc,
+  Timestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDuxDfUT4LAJpC6yD8YWsWjxoMFBUXi3zM",
+  authDomain: "arkhag-kinochid.firebaseapp.com",
+  projectId: "arkhag-kinochid",
+  storageBucket: "arkhag-kinochid.firebasestorage.app",
+  messagingSenderId: "518447696617",
+  appId: "1:518447696617:web:3a4f73258f3a72f90a7e78"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const el = id => document.getElementById(id);
+
+onAuthStateChanged(auth, async user => {
+
+  el("adminPanel").hidden = true;
+
+  if (!user) {
+    el("status").textContent =
+      "Админ бүртгэлээр нэвтэрнэ үү.";
+    const link = document.createElement("a");
+    link.href = "login.html";
+    link.textContent = " Нэвтрэх";
+    el("status").appendChild(link);
+    return;
+  }
+
+  try {
+    const snap = await getDoc(
+      doc(db, "users", user.uid)
+    );
+
+    if (auth.currentUser !== user) return;
+
+    if (!snap.exists() ||
+        snap.data().admin !== true) {
+      el("status").textContent =
+        "Танд админ эрх байхгүй.";
+      return;
+    }
+
+    el("status").textContent =
+      "Админ эрх баталгаажлаа.";
+
+    el("adminPanel").hidden = false;
+
+    await loadUsers();
+
+  } catch (error) {
+    el("status").textContent =
+      "Админ эрх шалгахад алдаа гарлаа.";
+  }
+});
+
+async function loadUsers() {
+
+  const list = el("users");
+  list.textContent = "Уншиж байна...";
+
+  try {
+
+    const snapshot = await getDocs(
+      collection(db, "users")
+    );
+
+    list.textContent = "";
+
+    snapshot.forEach(item => {
+
+      const data = item.data();
+
+      const until =
+        data.vipUntil?.toDate?.();
+
+      const active =
+        data.vip === true &&
+        until &&
+        until.getTime() > Date.now();
+
+      const card = document.createElement("div");
+      card.className = "panel";
+
+      const uid = document.createElement("p");
+      uid.className = "uid";
+      uid.textContent = "UID: " + item.id;
+
+      const status = document.createElement("p");
+
+      status.className =
+        active ? "active" : "inactive";
+
+      status.textContent =
+        active ? "VIP гишүүн" : "Энгийн гишүүн";
+
+      if (data.admin === true) {
+        status.textContent += " | АДМИН";
+      }
+
+      const date = document.createElement("p");
+
+      date.textContent = "Дуусах хугацаа: " +
+        (until
+          ? until.toLocaleString("mn-MN")
+          : "Тохируулаагүй");
+
+      const select = document.createElement("button");
+      select.textContent = "Сонгох";
+
+      select.onclick = () => {
+        el("uid").value = item.id;
+        window.scrollTo(0, 0);
+      };
+
+      const revoke = document.createElement("button");
+
+      revoke.textContent = "VIP цуцлах";
+      revoke.className = "danger";
+
+      revoke.onclick = async () => {
+
+        if (!confirm("VIP эрх цуцлах уу?")) return;
+
+        revoke.disabled = true;
+
+        try {
+          await setDoc(
+            doc(db, "users", item.id),
+            {
+              vip: false,
+              vipUntil: Timestamp.now()
+            },
+            { merge: true }
+          );
+
+          await loadUsers();
+
+        } catch (error) {
+          alert("Эрх цуцлахад алдаа гарлаа.");
+          revoke.disabled = false;
+        }
+      };
+
+      card.append(uid, status, date, select, revoke);
+      list.appendChild(card);
+
+    });
+
+  } catch (error) {
+    list.textContent =
+      "Мэдээлэл унших эрхгүй эсвэл алдаа гарлаа.";
+  }
+}
+
+el("grant").onclick = async () => {
+
+  const uid = el("uid").value.trim();
+  const days = Number(el("days").value);
+
+  if (!uid || uid.includes("/")) {
+    alert("Зөв UID оруулна уу.");
+    return;
+  }
+
+  if (![7, 30, 90].includes(days)) return;
+
+  if (!confirm(days + " хоногийн VIP эрх олгох уу?")) {
+    return;
+  }
+
+  el("grant").disabled = true;
+
+  try {
+
+    const ref = doc(db, "users", uid);
+
+    await runTransaction(db, async transaction => {
+
+      const snap = await transaction.get(ref);
+      const data = snap.exists() ? snap.data() : {};
+
+      const old =
+        data.vipUntil?.toMillis?.() || 0;
+
+      const start = data.vip === true
+        ? Math.max(Date.now(), old)
+        : Date.now();
+
+      const expiry =
+        start + days * 86400000;
+
+      transaction.set(ref, {
+        vip: true,
+        vipUntil: Timestamp.fromMillis(expiry)
+      }, { merge: true });
+
+    });
+
+    el("result").textContent =
+      "VIP эрх амжилттай олголоо.";
+
+    await loadUsers();
+
+  } catch (error) {
+    el("result").textContent =
+      "Алдаа: " + error.message;
+  } finally {
+    el("grant").disabled = false;
+  }
+};
+
+el("refresh").onclick = loadUsers;
+
+el("logout").onclick = async () => {
+  await signOut(auth);
+  location.href = "login.html";
+};
+
+</script>
+
+</body>
+</html>
