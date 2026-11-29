@@ -593,8 +593,29 @@ async function loadPayments(){
         "\nТөлөв: " + p.status;
 
       card.appendChild(info);
-      box.appendChild(card);
 
+if (p.status === "pending") {
+
+  const approve = document.createElement("button");
+  approve.textContent = "✓ Баталгаажуулах";
+  approve.style.background = "#228B22";
+  approve.style.color = "white";
+  approve.style.margin = "5px";
+  approve.onclick = () => approvePayment(item.id);
+
+  const reject = document.createElement("button");
+  reject.textContent = "✕ Татгалзах";
+  reject.style.background = "#b22222";
+  reject.style.color = "white";
+  reject.style.margin = "5px";
+  reject.onclick = () => rejectPayment(item.id);
+
+  card.appendChild(approve);
+  card.appendChild(reject);
+
+}
+
+box.appendChild(card);
     });
 
   }catch(error){
@@ -604,7 +625,98 @@ async function loadPayments(){
   }
 
 }
+async function approvePayment(id){
 
+  if(!confirm("Банкны төлбөрийг шалгасан уу?")){
+    return;
+  }
+
+  try{
+
+    await runTransaction(db, async (tx) => {
+
+      const paymentRef = doc(db,"paymentRequests",id);
+      const paymentSnap = await tx.get(paymentRef);
+
+      if(!paymentSnap.exists()){
+        throw new Error("Хүсэлт олдсонгүй.");
+      }
+
+      const p = paymentSnap.data();
+
+      if(p.status !== "pending"){
+        throw new Error("Хүсэлтийг өмнө нь шийдвэрлэсэн.");
+      }
+
+      if(![7,30,360].includes(p.days)){
+        throw new Error("VIP хугацаа буруу байна.");
+      }
+
+      const userRef = doc(db,"users",p.uid);
+      const userSnap = await tx.get(userRef);
+
+      const oldUntil = userSnap.data()?.vipUntil?.toMillis() || 0;
+
+      const start = Math.max(Date.now(),oldUntil);
+
+      const vipUntil = Timestamp.fromMillis(
+        start + p.days * 86400000
+      );
+
+      tx.set(userRef,{
+        vip:true,
+        vipUntil:vipUntil
+      },{merge:true});
+
+      tx.update(paymentRef,{
+        status:"approved"
+      });
+
+    });
+
+    alert("VIP эрх амжилттай идэвхжлээ.");
+
+    await loadPayments();
+    await loadUsers();
+
+  }catch(error){
+    alert("Алдаа: " + error.message);
+  }
+
+}
+
+async function rejectPayment(id){
+
+  if(!confirm("Хүсэлтийг татгалзах уу?")){
+    return;
+  }
+
+  try{
+
+    await runTransaction(db, async (tx) => {
+
+      const ref = doc(db,"paymentRequests",id);
+      const snap = await tx.get(ref);
+
+      if(!snap.exists() || snap.data().status !== "pending"){
+        throw new Error("Хүсэлтийг шийдвэрлэх боломжгүй.");
+      }
+
+      tx.update(ref,{
+        status:"rejected"
+      });
+
+    });
+
+    alert("Хүсэлтийг татгалзлаа.");
+
+    await loadPayments();
+
+  }catch(error){
+    alert("Алдаа: " + error.message);
+  }
+
+}
 el("refreshPayments").onclick = loadPayments;</script>
 </body>
 </html>
