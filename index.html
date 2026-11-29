@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архаг Киночид</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#0b0b0b;
+color:white;
+font-family:Arial,sans-serif;
+padding-bottom:90px;
+}
+header{
+padding:20px 15px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+border-bottom:1px solid #332b19;
+}
+h1{
+color:#dfbd69;
+font-size:21px;
+margin:0;
+}
+button{
+background:#dfbd69;
+color:#111;
+border:0;
+border-radius:12px;
+padding:12px;
+font-weight:bold;
+cursor:pointer;
+}
+main{padding:15px}
+input{
+width:100%;
+padding:16px;
+background:#191919;
+border:1px solid #444;
+border-radius:12px;
+color:white;
+font-size:16px;
+}
+.categories{
+display:flex;
+gap:8px;
+overflow:auto;
+margin:15px 0;
+}
+.categories button{
+white-space:nowrap;
+}
+.banner{
+background:linear-gradient(135deg,#453519,#101010);
+border:1px solid #b59750;
+border-radius:20px;
+padding:30px 20px;
+text-align:center;
+}
+.banner h2{color:#dfbd69}
+.vip{
+background:linear-gradient(120deg,#f5d98a,#a67c2d);
+color:#111;
+padding:20px;
+border-radius:15px;
+margin-top:20px;
+text-align:center;
+}
+.movies{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+.movie{
+background:#191919;
+border-radius:12px;
+overflow:hidden;
+text-align:center;
+}
+.poster{
+aspect-ratio:2/3;
+display:grid;
+place-items:center;
+font-size:40px;
+background:linear-gradient(145deg,#40331c,#101010);
+}
+.movie p{font-size:13px}
+nav{
+position:fixed;
+bottom:0;
+width:100%;
+background:#111;
+border-top:1px solid #554525;
+display:flex;
+justify-content:space-around;
+padding:18px 0;
+}
+nav a{
+color:#dfbd69;
+text-decoration:none;
+font-size:13px;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 АРХАГ КИНОЧИД</h1>
+<button onclick="soon()">Нэвтрэх</button>
+</header>
+<main>
+<input id="search" placeholder="🔍 Кино хайх..." oninput="filterMovies()">
+<div class="categories">
+<button onclick="category('')">Бүгд</button>
+<button onclick="category('Монгол')">Монгол кино</button>
+<button onclick="category('Гадаад')">Гадаад кино</button>
+<button onclick="category('Олон ангит')">Олон ангит</button>
+</div>
+<div class="banner">
+<h2>АРХАГ КИНОЧИД</h2>
+<p>Кино ертөнцөөр хамтдаа</p>
+<button onclick="document.getElementById('films').scrollIntoView()">▶ Кино үзэх</button>
+</div>
+<div class="vip" id="vip">
+<h2>👑 VIP ГИШҮҮНЧЛЭЛ</h2>
+<p>Кино ертөнцийг нээгээрэй</p>
+<button onclick="soon()">VIP болох</button>
+</div>
+<h2 id="films">🔥 Шинэ кинонууд</h2>
+<div class="movies">
+<div class="movie" data-cat="Монгол" onclick="soon()">
+<div class="poster">🎬</div>
+<p>Монгол кино</p>
+</div>
+<div class="movie" data-cat="Гадаад" onclick="soon()">
+<div class="poster">🍿</div>
+<p>Гадаад кино</p>
+</div>
+<div class="movie" data-cat="Олон ангит" onclick="soon()">
+<div class="poster">🎥</div>
+<p>Олон ангит кино</p>
+</div>
+</div>
+</main>
+<nav>
+<a href="#">🏠 Нүүр</a>
+<a href="#vip">👑 VIP</a>
+<a href="#films">🎬 Бүх кино</a>
+<a href="#" onclick="soon();return false">👤 Миний эрх</a>
+</nav>
+<script>
+function soon(){
+alert('Тун удахгүй нээгдэнэ!');
+}
+function filterMovies(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.movie').forEach(m=>{
+m.style.display=m.innerText.toLowerCase().includes(q)?'':'none';
+});
+}
+function category(c){
+document.getElementById('search').value=c;
+filterMovies();
+}
+</script>
+</body>
+</html>
