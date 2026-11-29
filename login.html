@@ -165,11 +165,41 @@ showMessage("Гарахад алдаа гарлаа.");
 }
 };
 
-onAuthStateChanged(auth,user=>{
-document.getElementById("authForm").hidden=!!user;
-document.getElementById("account").hidden=!user;
-document.getElementById("userEmail").textContent=user?user.email:"";
-if(user)password.value="";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const vipDb = getFirestore();
+
+onAuthStateChanged(auth, async user => {
+  document.getElementById("authForm").hidden = !!user;
+  document.getElementById("account").hidden = !user;
+
+  const emailBox = document.getElementById("userEmail");
+  emailBox.textContent = user ? user.email : "";
+
+  if (!user) return;
+
+  password.value = "";
+
+  try {
+    const snap = await getDoc(doc(vipDb, "users", user.uid));
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    const data = snap.exists() ? snap.data() : {};
+
+    if (data.vip === true &&
+        data.vipUntil &&
+        data.vipUntil.toMillis() > Date.now()) {
+      emailBox.textContent = user.email + " 👑 VIP гишүүн";
+    } else {
+      emailBox.textContent = user.email + " | Энгийн гишүүн";
+    }
+  } catch (error) {
+    console.error(error);
+    if (auth.currentUser?.uid === user.uid) {
+      emailBox.textContent = user.email + " | Эрх шалгахад алдаа гарлаа";
+    }
+  }
 });
 
 </script>
