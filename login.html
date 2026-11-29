@@ -81,7 +81,22 @@ overflow-wrap:anywhere;
 
 <div id="account" hidden>
 <h2>Тавтай морил!</h2>
-<p id="userEmail"></p>
+<div id="vipDetails" hidden
+style="background:#222;border:1px solid #d4af37;border-radius:12px;padding:15px;margin:15px 0;">
+
+<h2 style="color:#d4af37">👑 VIP эрх</h2>
+
+<p>Эрх дуусах хугацаа:</p>
+
+<strong id="vipExpiry"></strong>
+
+<p>Үлдсэн хугацаа:</p>
+
+<h2 id="vipRemaining" style="color:#d4af37"></h2>
+
+<a href="vip.html">VIP эрх сунгах</a>
+
+</div><p id="userEmail"></p>
 
 <a id="adminLink" href="admin.html" hidden>
 ⚙️ Админ удирдлага
@@ -189,7 +204,7 @@ onAuthStateChanged(auth, async user => {
 document.getElementById("authForm").hidden = !!user;
 document.getElementById("account").hidden = !user;
 
-adminLink.hidden = true;
+document.getElementById("vipDetails").hidden = true;adminLink.hidden = true;
 
 const emailBox = document.getElementById("userEmail");
 emailBox.textContent = user ? user.email : "";
@@ -230,7 +245,21 @@ data.vip === true &&
 data.vipUntil &&
 data.vipUntil.toMillis() > Date.now()
 ) {
-emailBox.textContent = user.email + " 👑 VIP гишүүн";
+const expiry = data.vipUntil.toDate();
+
+const remaining = Math.ceil(
+(data.vipUntil.toMillis() - Date.now()) / 86400000
+);
+
+document.getElementById("vipExpiry").textContent =
+expiry.toLocaleString("mn-MN", {
+timeZone: "Asia/Ulaanbaatar"
+});
+
+document.getElementById("vipRemaining").textContent =
+remaining + " хоног";
+
+document.getElementById("vipDetails").hidden = false;emailBox.textContent = user.email + " 👑 VIP гишүүн";
 } else {
 emailBox.textContent = user.email + " | Энгийн гишүүн";
 }
