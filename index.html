@@ -375,9 +375,11 @@ document.getElementById('vip').scrollIntoView();
 
 function category(cat,btn){
 selectedCategory=cat;
+document.getElementById('search').value='';
 document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
 filterMovies();
+document.getElementById('films').scrollIntoView({behavior:'smooth'});
 }
 
 function filterMovies(){
