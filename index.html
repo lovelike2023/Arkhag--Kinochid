@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="mn">
 <head>
@@ -6,164 +7,378 @@
 <title>Архаг Киночид</title>
 <style>
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
 margin:0;
-background:#0b0b0b;
-color:white;
+background:#090909;
+color:#fff;
 font-family:Arial,sans-serif;
-padding-bottom:90px;
+padding-bottom:85px;
 }
 header{
-padding:20px 15px;
+position:sticky;
+top:0;
+z-index:100;
+background:#0b0b0b;
+border-bottom:1px solid #40351f;
 display:flex;
 align-items:center;
 justify-content:space-between;
-border-bottom:1px solid #332b19;
+gap:10px;
+padding:14px;
 }
-h1{
-color:#dfbd69;
-font-size:21px;
-margin:0;
+.logo{
+width:220px;
+max-width:48%;
+height:auto;
 }
 button{
-background:#dfbd69;
-color:#111;
 border:0;
-border-radius:12px;
-padding:12px;
+border-radius:10px;
+padding:12px 18px;
+background:linear-gradient(135deg,#f4dc91,#b48b38);
+color:#111;
 font-weight:bold;
 cursor:pointer;
 }
-main{padding:15px}
+button:hover{filter:brightness(1.15)}
+.outline{
+background:transparent;
+border:1px solid #8e753d;
+color:#dfbd69;
+}
+main{
+max-width:1250px;
+margin:auto;
+padding:15px;
+}
 input{
 width:100%;
-padding:16px;
-background:#191919;
+padding:15px;
 border:1px solid #444;
 border-radius:12px;
+background:#191919;
 color:white;
 font-size:16px;
 }
 .categories{
 display:flex;
 gap:8px;
-overflow:auto;
-margin:15px 0;
+overflow-x:auto;
+padding:15px 0;
 }
 .categories button{
 white-space:nowrap;
+background:#1b1812;
+border:1px solid #51442b;
+color:#dfbd69;
 }
-.banner{
-background:linear-gradient(135deg,#453519,#101010);
-border:1px solid #b59750;
-border-radius:20px;
-padding:30px 20px;
-text-align:center;
-}
-.banner h2{color:#dfbd69}
-.vip{
-background:linear-gradient(120deg,#f5d98a,#a67c2d);
+.categories button.active{
+background:#dfbd69;
 color:#111;
-padding:20px;
+}
+.hero{
+min-height:310px;
+border:1px solid #8e753d;
+border-radius:20px;
+padding:30px;
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+justify-content:center;
+background:radial-gradient(ellipse at top right,#72551d,#18140e 55%,#090909);
+}
+.hero h1{
+font-size:clamp(26px,5vw,48px);
+color:#e9c76e;
+margin:15px 0;
+}
+.hero p{
+color:#ddd;
+line-height:1.6;
+}
+.tag{
+color:#dfbd69;
+font-size:12px;
+letter-spacing:2px;
+font-weight:bold;
+}
+h2{
+font-size:23px;
+margin-top:30px;
+}
+.topcard{
+display:flex;
+align-items:center;
+gap:15px;
+background:#14120e;
+border:1px solid #51442b;
 border-radius:15px;
-margin-top:20px;
-text-align:center;
+padding:12px;
+margin-bottom:12px;
+}
+.rank{
+width:85px;
+min-width:85px;
+height:115px;
+border-radius:10px;
+background:linear-gradient(145deg,#70501c,#16120d);
+display:grid;
+place-items:center;
+font-size:38px;
+color:#e9c76e;
+}
+.info{flex:1;min-width:0}
+.info h3{margin:0 0 10px}
+.info p{
+font-size:13px;
+color:#b9a98b;
+}
+.actions{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
 }
 .movies{
 display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:10px;
+grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+gap:14px;
 }
 .movie{
-background:#191919;
+background:#151515;
+border:1px solid #30291c;
 border-radius:12px;
 overflow:hidden;
-text-align:center;
+cursor:pointer;
 }
 .poster{
 aspect-ratio:2/3;
+background:linear-gradient(145deg,#51401f,#101010);
 display:grid;
 place-items:center;
-font-size:40px;
-background:linear-gradient(145deg,#40331c,#101010);
+font-size:48px;
+position:relative;
 }
-.movie p{font-size:13px}
+.poster span{
+position:absolute;
+top:10px;
+left:10px;
+font-size:11px;
+background:#dfbd69;
+color:#111;
+padding:5px 8px;
+border-radius:5px;
+font-weight:bold;
+}
+.movie h3{
+font-size:15px;
+margin:12px;
+}
+.movie p{
+font-size:12px;
+color:#aaa;
+margin:12px;
+}
+.vip{
+margin:30px 0;
+padding:30px 15px;
+border-radius:18px;
+text-align:center;
+background:linear-gradient(135deg,#f1d88d,#987027);
+color:#111;
+}
+.vip h2{margin-top:0}
+.vip button{
+background:#111;
+color:#dfbd69;
+}
 nav{
 position:fixed;
 bottom:0;
+left:0;
 width:100%;
-background:#111;
-border-top:1px solid #554525;
 display:flex;
 justify-content:space-around;
-padding:18px 0;
+background:#111;
+border-top:1px solid #51442b;
+padding:13px 0;
+z-index:100;
 }
 nav a{
 color:#dfbd69;
 text-decoration:none;
-font-size:13px;
+text-align:center;
+font-size:12px;
+}
+nav span{
+display:block;
+font-size:21px;
+margin-bottom:5px;
+}
+footer{
+text-align:center;
+color:#888;
+font-size:12px;
+padding:20px;
+}
+@media(max-width:480px){
+header button{padding:10px;font-size:12px}
+.hero{min-height:260px;padding:22px}
+.movies{grid-template-columns:repeat(2,1fr)}
+.actions button{padding:10px;font-size:12px}
 }
 </style>
 </head>
-<body>
+<body id="home">
+
 <header>
-<img src="Архаг киночид кино лого.png" alt="Архаг Киночид" style="width:220px;max-width:65%;height:auto;">
-<button onclick="soon()">Нэвтрэх</button>
+<img class="logo" src="Архаг киночид кино лого.png" alt="Архаг Киночид">
+<div>
+<button onclick="goVIP()">VIP</button>
+<button class="outline" onclick="soon()">Нэвтрэх</button>
+</div>
 </header>
+
 <main>
+
 <input id="search" placeholder="🔍 Кино хайх..." oninput="filterMovies()">
+
 <div class="categories">
-<button onclick="category('')">Бүгд</button>
-<button onclick="category('Монгол')">Монгол кино</button>
-<button onclick="category('Гадаад')">Гадаад кино</button>
-<button onclick="category('Олон ангит')">Олон ангит</button>
+<button class="active" onclick="category('',this)">Бүгд</button>
+<button onclick="category('Монгол',this)">Монгол кино</button>
+<button onclick="category('Гадаад',this)">Гадаад кино</button>
+<button onclick="category('Олон ангит',this)">Олон ангит</button>
+<button onclick="category('AI',this)">AI кино</button>
 </div>
-<div class="banner">
-<h2>АРХАГ КИНОЧИД</h2>
-<p>Кино ертөнцөөр хамтдаа</p>
+
+<section class="hero">
+<div class="tag">ARKHAG KINOCHID</div>
+<h1>КИНО ЕРТӨНЦӨӨР ХАМТДАА</h1>
+<p>Таны дуртай кинонууд нэг дор.</p>
 <button onclick="document.getElementById('films').scrollIntoView()">▶ Кино үзэх</button>
+</section>
+
+<h2>🔥 ТОП 3</h2>
+<p style="color:#999;font-size:13px">Удахгүй нэмэгдэх онцлох кинонууд</p>
+
+<div class="topcard">
+<div class="rank">01</div>
+<div class="info">
+<h3>Онцлох кино 1</h3>
+<p>Удахгүй</p>
+<div class="actions">
+<button onclick="soon()">▶ Үзэх</button>
+<button class="outline" onclick="soon()">Мэдээлэл</button>
 </div>
-<div class="vip" id="vip">
-<h2>👑 VIP ГИШҮҮНЧЛЭЛ</h2>
-<p>Кино ертөнцийг нээгээрэй</p>
-<button onclick="soon()">VIP болох</button>
 </div>
-<h2 id="films">🔥 Шинэ кинонууд</h2>
+</div>
+
+<div class="topcard">
+<div class="rank">02</div>
+<div class="info">
+<h3>Онцлох кино 2</h3>
+<p>Удахгүй</p>
+<div class="actions">
+<button onclick="soon()">▶ Үзэх</button>
+<button class="outline" onclick="soon()">Мэдээлэл</button>
+</div>
+</div>
+</div>
+
+<div class="topcard">
+<div class="rank">03</div>
+<div class="info">
+<h3>Онцлох кино 3</h3>
+<p>Удахгүй</p>
+<div class="actions">
+<button onclick="soon()">▶ Үзэх</button>
+<button class="outline" onclick="soon()">Мэдээлэл</button>
+</div>
+</div>
+</div>
+
+<h2 id="films">🎬 Шинэ кинонууд</h2>
+
 <div class="movies">
+
 <div class="movie" data-cat="Монгол" onclick="soon()">
-<div class="poster">🎬</div>
-<p>Монгол кино</p>
+<div class="poster"><span>ШИНЭ</span>🎬</div>
+<h3>Монгол кино</h3>
+<p>Удахгүй</p>
 </div>
+
 <div class="movie" data-cat="Гадаад" onclick="soon()">
-<div class="poster">🍿</div>
-<p>Гадаад кино</p>
+<div class="poster"><span>ШИНЭ</span>🍿</div>
+<h3>Гадаад кино</h3>
+<p>Удахгүй</p>
 </div>
+
 <div class="movie" data-cat="Олон ангит" onclick="soon()">
-<div class="poster">🎥</div>
-<p>Олон ангит кино</p>
+<div class="poster"><span>ШИНЭ</span>📺</div>
+<h3>Олон ангит кино</h3>
+<p>Удахгүй</p>
 </div>
+
+<div class="movie" data-cat="AI" onclick="soon()">
+<div class="poster"><span>AI FILM</span>🎥</div>
+<h3>AI кино</h3>
+<p>Удахгүй</p>
 </div>
+
+</div>
+
+<p id="empty" style="display:none;color:#aaa">Кино олдсонгүй.</p>
+
+<section class="vip" id="vip">
+<h2>👑 VIP ГИШҮҮНЧЛЭЛ</h2>
+<p>Кино ертөнцийг нээгээрэй.</p>
+<button onclick="soon()">VIP болох</button>
+</section>
+
+<footer>
+© 2026 Архаг Киночид
+<br><br>
+Кино ертөнцөөр хамтдаа
+</footer>
+
 </main>
+
 <nav>
-<a href="#">🏠 Нүүр</a>
-<a href="#vip">👑 VIP</a>
-<a href="#films">🎬 Бүх кино</a>
-<a href="#" onclick="soon();return false">👤 Миний эрх</a>
+<a href="#home"><span>🏠</span>Нүүр</a>
+<a href="#films"><span>🎬</span>Бүх кино</a>
+<a href="#vip"><span>👑</span>VIP</a>
+<a href="#" onclick="soon();return false"><span>👤</span>Миний эрх</a>
 </nav>
+
 <script>
+let selectedCategory='';
+
 function soon(){
-alert('Тун удахгүй нээгдэнэ!');
+alert('Энэ хэсэг удахгүй нээгдэнэ.');
 }
-function filterMovies(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.movie').forEach(m=>{
-m.style.display=m.innerText.toLowerCase().includes(q)?'':'none';
-});
+
+function goVIP(){
+document.getElementById('vip').scrollIntoView();
 }
-function category(c){
-document.getElementById('search').value=c;
+
+function category(cat,btn){
+selectedCategory=cat;
+document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
 filterMovies();
 }
+
+function filterMovies(){
+const q=document.getElementById('search').value.toLowerCase();
+let count=0;
+document.querySelectorAll('.movie').forEach(movie=>{
+const match=movie.textContent.toLowerCase().includes(q)&&(!selectedCategory||movie.dataset.cat===selectedCategory);
+movie.style.display=match?'':'none';
+if(match)count++;
+});
+document.getElementById('empty').style.display=count?'none':'block';
+}
 </script>
+
 </body>
 </html>
