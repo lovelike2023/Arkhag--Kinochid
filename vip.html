@@ -68,6 +68,8 @@ line-height:1.7;
 overflow-wrap:anywhere;
 }
 a{color:#d4af37;text-decoration:none}
+#sendRequest{margin-top:15px}
+#requestResult{color:#d4af37}
 </style>
 </head>
 
@@ -115,9 +117,26 @@ VIP үнэ уншиж байна...
 Төлбөрийн дансны мэдээлэл удахгүй нэмэгдэнэ.
 </p>
 
-<p>Төлбөр баталгаажсаны дараа админ таны VIP эрхийг идэвхжүүлнэ.</p>
+<p id="userEmail"></p>
 
-<a href="login.html">Бүртгүүлэх / Нэвтрэх</a>
+<p>
+Гүйлгээний утга дээр бүртгэлтэй имэйл хаягаа бичээрэй.
+</p>
+
+<p>
+Төлбөр баталгаажсаны дараа админ таны VIP эрхийг идэвхжүүлнэ.
+</p>
+
+<a id="loginLink" href="login.html">
+Бүртгүүлэх / Нэвтрэх
+</a>
+
+<button id="sendRequest" disabled>
+Төлбөр шилжүүлсэн
+</button>
+
+<p id="requestResult"></p>
+
 </div>
 
 <p style="text-align:center">
@@ -135,8 +154,16 @@ initializeApp
 import {
 getFirestore,
 doc,
-onSnapshot
+onSnapshot,
+collection,
+addDoc,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import {
+getAuth,
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const firebaseConfig = {
 apiKey: "AIzaSyDuxDfUT4LAJpC6yD8YWsWjxoMFBUXi3zM",
@@ -149,6 +176,7 @@ appId: "1:518447696617:web:3a4f73258f3a72f90a7e78"
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 
 const el = id => document.getElementById(id);
 
@@ -156,12 +184,31 @@ const plans = [7,30,360];
 
 let settings = null;
 let selectedDays = null;
+let currentUser = null;
+let sending = false;
+let hasBank = false;
+
+const sentPlans = new Set();
 
 function money(price){
 return price.toLocaleString("en-US")+"₮";
 }
 
+function updateButton(){
+
+el("sendRequest").disabled =
+!currentUser ||
+!currentUser.email ||
+!settings ||
+!selectedDays ||
+!hasBank ||
+sending ||
+sentPlans.has(selectedDays);
+
+}
+
 function showError(){
+
 settings = null;
 
 el("status").textContent =
@@ -173,6 +220,9 @@ el("btn"+days).disabled = true;
 });
 
 el("payment").hidden = true;
+
+updateButton();
+
 }
 
 function updatePayment(){
@@ -187,7 +237,7 @@ const bankName = settings.bankName || "";
 const bankAccount = settings.bankAccount || "";
 const accountName = settings.accountName || "";
 
-const hasBank = Boolean(
+hasBank = Boolean(
 bankName.trim() &&
 bankAccount.trim() &&
 accountName.trim()
@@ -200,13 +250,20 @@ el("accountName").textContent = accountName;
 el("bankInfo").hidden = !hasBank;
 el("bankMessage").hidden = hasBank;
 
+updateButton();
+
 }
 
 function choose(days){
 
-if(!settings) return;
+if(!settings || sending) return;
 
 selectedDays = days;
+
+el("requestResult").textContent =
+sentPlans.has(days)
+? "Энэ багцын хүсэлтийг илгээсэн байна."
+: "";
 
 updatePayment();
 
@@ -221,6 +278,87 @@ behavior:"smooth"
 plans.forEach(days => {
 el("btn"+days).onclick = () => choose(days);
 });
+
+onAuthStateChanged(auth, user => {
+
+if(currentUser?.uid !== user?.uid){
+sentPlans.clear();
+el("requestResult").textContent = "";
+}
+
+currentUser = user;
+
+el("loginLink").hidden = Boolean(user);
+
+el("userEmail").textContent = user
+? "Таны бүртгэл: " + (user.email || "")
+: "Хүсэлт илгээхийн өмнө нэвтэрнэ үү.";
+
+updateButton();
+
+});
+
+el("sendRequest").onclick = async () => {
+
+if(!currentUser || !currentUser.email ||
+!settings || !selectedDays || !hasBank ||
+sending || sentPlans.has(selectedDays)) return;
+
+const user = currentUser;
+const days = selectedDays;
+const amount = settings["price"+days];
+
+const confirmed = confirm(
+days+" хоногийн VIP эрхийн "+
+money(amount)+
+" төлбөрийг шилжүүлсэн үү?"
+);
+
+if(!confirmed) return;
+
+sending = true;
+updateButton();
+
+el("requestResult").textContent =
+"Хүсэлт илгээж байна...";
+
+try{
+
+await addDoc(collection(db,"paymentRequests"),{
+
+uid: user.uid,
+email: user.email,
+days: days,
+amount: amount,
+status: "pending",
+createdAt: serverTimestamp()
+
+});
+
+if(currentUser?.uid === user.uid){
+
+sentPlans.add(days);
+
+el("requestResult").textContent =
+"Хүсэлт амжилттай илгээгдлээ. Админ төлбөрийг шалгаж VIP эрхийг идэвхжүүлнэ.";
+
+}
+
+}catch(error){
+
+console.error(error);
+
+el("requestResult").textContent =
+"Хүсэлт илгээхэд алдаа гарлаа. Дахин оролдоно уу.";
+
+}finally{
+
+sending = false;
+updateButton();
+
+}
+
+};
 
 onSnapshot(doc(db,"settings","vip"), snap => {
 
