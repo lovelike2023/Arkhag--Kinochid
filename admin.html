@@ -110,6 +110,13 @@ margin-bottom:5px;
 
 <label>Киноны төрөл</label>
 <input id="movieGenre" type="text">
+  <label>Киноны ангилал</label>
+<select id="movieCategory">
+  <option value="Монгол">Монгол кино</option>
+  <option value="Гадаад">Гадаад кино</option>
+  <option value="Олон ангит">Олон ангит</option>
+  <option value="AI">AI кино</option>
+</select>
 
 <label>Киноны тайлбар</label>
 <input id="movieDescription" type="text">
@@ -849,6 +856,7 @@ edit.onclick = () => {
 
 el("movieTitle").value = movie.title;
 el("movieGenre").value = movie.genre;
+  el("movieCategory").value = movie.category || "Гадаад";
 el("movieDescription").value = movie.description;
 el("moviePoster").value = movie.poster;
 el("movieVideoKey").value = movie.videoKey;
@@ -921,7 +929,7 @@ editingMovieId = null;
 "movieVideoKey",
 "movieCredit"
 ].forEach(id => el(id).value = "");
-
+el("movieCategory").value = "Монгол";
 el("movieVip").value = "true";
 el("moviePublished").value = "false";
 
@@ -935,6 +943,7 @@ el("saveMovie").onclick = async () => {
 const movie = {
 title: el("movieTitle").value.trim(),
 genre: el("movieGenre").value.trim(),
+  category: el("movieCategory").value,
 description: el("movieDescription").value.trim(),
 poster: el("moviePoster").value.trim(),
 videoKey: el("movieVideoKey").value.trim(),
@@ -971,7 +980,7 @@ await loadMovies();
 "movieVideoKey",
 "movieCredit"
 ].forEach(id => el(id).value = "");
-
+el("movieCategory").value = "Монгол";
 el("movieVip").value = "true";
 el("moviePublished").value = "false";
   editingMovieId = null;
