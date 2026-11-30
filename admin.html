@@ -272,8 +272,9 @@ getDocs,
 collection,
 runTransaction,
 setDoc,
-deleteDoc,  
-Timestamp
+deleteDoc,
+Timestamp,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -996,7 +997,11 @@ if (movie.top > 0) {
   }
 }
 
-await setDoc(movieRef, movie);
+if (!editingMovieId) {
+  movie.createdAt = serverTimestamp();
+}
+
+await setDoc(movieRef, movie, { merge: true });
 
 el("movieResult").textContent =
 "Кино амжилттай нэмэгдлээ.";
