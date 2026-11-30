@@ -259,47 +259,11 @@ header button{padding:10px;font-size:12px}
 </section>
 
 <h2>🔥 ТОП 3</h2>
-<p style="color:#999;font-size:13px">Удахгүй нэмэгдэх онцлох кинонууд</p>
+<p style="color:#999;font-size:13px">Онцлох кинонууд</p>
 
-<div class="topcard">
-<img src="960px-Tos-poster.png" alt="Tears of Steel" style="width:90px;height:133px;object-fit:contain;border-radius:10px;flex-shrink:0;">
-<div class="info">
-<h3>Гангийн нулимс</h3>
-<p>2012 • 1080p • Монгол хадмал</p>
-<p style="font-size:11px;color:#aaa;">
-Постер: <a href="https://commons.wikimedia.org/wiki/File:Tos-poster.png">Blender Foundation | Project Mango</a> • <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
-</p>
- <div class="actions">
- <button onclick="location.href='watch.html'">▶ Үзэх</button>
- <button class="outline" onclick="location.href='watch.html'">Мэдээлэл</button>
+<div id="topMovies">
+<p>Онцлох кинонуудыг уншиж байна...</p>
 </div>
-</div>
-</div>
-
-<div class="topcard">
-<div class="rank">02</div>
-<div class="info">
-<h3>Онцлох кино 2</h3>
-<p>Удахгүй</p>
-<div class="actions">
-<button onclick="soon()">▶ Үзэх</button>
-<button class="outline" onclick="soon()">Мэдээлэл</button>
-</div>
-</div>
-</div>
-
-<div class="topcard">
-<div class="rank">03</div>
-<div class="info">
-<h3>Онцлох кино 3</h3>
-<p>Удахгүй</p>
-<div class="actions">
-<button onclick="soon()">▶ Үзэх</button>
-<button class="outline" onclick="soon()">Мэдээлэл</button>
-</div>
-</div>
-</div>
-
 <h2 id="films">🎬 Шинэ кинонууд</h2>
 
 <div class="movies" id="movieList">
@@ -385,7 +349,86 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+function renderTopMovies(movies) {
 
+const box = document.getElementById("topMovies");
+box.textContent = "";
+
+for (let rank = 1; rank <= 3; rank++) {
+
+const movie = movies.find(m =>
+m.top === rank && m.published === true
+);
+
+if (!movie) continue;
+
+const card = document.createElement("div");
+card.className = "topcard";
+
+const img = document.createElement("img");
+img.src = movie.poster;
+img.alt = movie.title;
+img.style.cssText =
+"width:90px;height:133px;object-fit:contain;border-radius:10px;flex-shrink:0;";
+
+const info = document.createElement("div");
+info.className = "info";
+
+const top = document.createElement("p");
+top.textContent = "🏆 TOP " + rank;
+top.style.color = "#e6b94e";
+
+const title = document.createElement("h3");
+title.textContent = movie.title;
+
+const genre = document.createElement("p");
+genre.textContent = movie.genre;
+
+const badge = document.createElement("p");
+badge.textContent = movie.vip !== false
+? "👑 VIP кино" : "Үнэгүй кино";
+
+const credit = document.createElement("p");
+credit.textContent = movie.credit || "";
+credit.style.fontSize = "11px";
+
+if (movie.id === "tears-of-steel") {
+const license = document.createElement("a");
+license.href = "https://creativecommons.org/licenses/by/3.0/";
+license.textContent = " CC BY 3.0";
+license.style.color = "#dfbd69";
+credit.appendChild(license);
+}
+
+const actions = document.createElement("div");
+actions.className = "actions";
+
+const watch = document.createElement("button");
+watch.textContent = "▶ Үзэх";
+
+const details = document.createElement("button");
+details.className = "outline";
+details.textContent = "Мэдээлэл";
+
+watch.onclick = details.onclick = () => {
+location.href = "watch.html?id=" +
+encodeURIComponent(movie.id);
+};
+
+actions.append(watch, details);
+
+info.append(top, title, genre, badge, credit, actions);
+
+card.append(img, info);
+box.appendChild(card);
+
+}
+
+if (!box.children.length) {
+box.textContent = "Онцлох кино удахгүй нэмэгдэнэ.";
+}
+
+}
 window.isVIP = false;
  function renderMovies(movies){
 
@@ -449,6 +492,7 @@ id: item.id,
 ...item.data()
 }));
 
+renderTopMovies(movies);
 renderMovies(movies);
 
 }, error => {
