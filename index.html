@@ -302,41 +302,8 @@ header button{padding:10px;font-size:12px}
 
 <h2 id="films">🎬 Шинэ кинонууд</h2>
 
-<div class="movies">
-
-<div class="movie" data-cat="Монгол" onclick="soon()">
-<div class="poster"><span>ШИНЭ</span>🎬</div>
-<h3>Монгол кино</h3>
-<p>Удахгүй</p>
-</div>
-
-<div class="movie" data-cat="Гадаад" onclick="location.href='watch.html'">
-<div class="poster" style="background:url('960px-Tos-poster.png') center/cover no-repeat;">
-<span>ШИНЭ</span>
-</div>
-<h3>Гангийн нулимс</h3>
-<p>2012 • 1080p • Монгол хадмал</p>
-<p>▶ Үзэх</p>
-</div>
-
-<div class="movie" data-cat="Гадаад" onclick="soon()">
-<div class="poster"><span>ШИНЭ</span>🍿</div>
-<h3>Гадаад кино</h3>
-<p>Удахгүй</p>
-</div>
-
-<div class="movie" data-cat="Олон ангит" onclick="soon()">
-<div class="poster"><span>ШИНЭ</span>📺</div>
-<h3>Олон ангит кино</h3>
-<p>Удахгүй</p>
-</div>
-
-<div class="movie" data-cat="AI" onclick="soon()">
-<div class="poster"><span>AI FILM</span>🎥</div>
-<h3>AI кино</h3>
-<p>Удахгүй</p>
-</div>
-
+<div class="movies" id="movieList">
+<p>Кинонуудыг уншиж байна...</p>
 </div>
 
 <p id="empty" style="display:none;color:#aaa">Кино олдсонгүй.</p>
@@ -396,7 +363,15 @@ document.getElementById('empty').style.display=count?'none':'block';
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {
+getFirestore,
+doc,
+getDoc,
+collection,
+query,
+where,
+onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDuxDfUT4LAJpC6yD8YWsWjxoMFBUXi3zM",
@@ -412,6 +387,75 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 window.isVIP = false;
+ function renderMovies(movies){
+
+const box = document.getElementById("movieList");
+
+box.textContent = "";
+
+movies.forEach(movie => {
+
+const card = document.createElement("div");
+card.className = "movie";
+
+card.dataset.cat = movie.category ||
+(movie.id === "tears-of-steel" ? "Гадаад" : "");
+
+const poster = document.createElement("div");
+poster.className = "poster";
+
+const img = document.createElement("img");
+img.src = movie.poster;
+img.alt = movie.title;
+img.style.cssText =
+"width:100%;height:100%;object-fit:cover;";
+
+const badge = document.createElement("span");
+badge.textContent = movie.vip ? "👑 VIP" : "ҮНЭГҮЙ";
+
+poster.append(img,badge);
+
+const title = document.createElement("h3");
+title.textContent = movie.title;
+
+const genre = document.createElement("p");
+genre.textContent = movie.genre;
+
+const watch = document.createElement("p");
+watch.textContent = "▶ Үзэх";
+
+card.append(poster,title,genre,watch);
+
+card.onclick = () => {
+location.href = "watch.html?id=" +
+encodeURIComponent(movie.id);
+};
+
+box.appendChild(card);
+
+});
+
+filterMovies();
+
+}const moviesQuery = query(
+collection(db, "movies"),
+where("published", "==", true)
+);
+
+onSnapshot(moviesQuery, snapshot => {
+
+const movies = snapshot.docs.map(item => ({
+id: item.id,
+...item.data()
+}));
+
+renderMovies(movies);
+
+}, error => {
+
+console.error("Кино уншихад алдаа:", error);
+
+});
 
 onAuthStateChanged(auth, async user => {
   window.isVIP = false;
