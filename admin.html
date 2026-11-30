@@ -140,7 +140,17 @@ margin-bottom:5px;
 <p id="movieResult"></p>
 
 </div>
-<div class="stats">
+<div class="panel">
+
+<h2>🎬 Киноны удирдлага</h2>
+
+<button id="refreshMovies">
+Киноны жагсаалт шинэчлэх
+</button>
+
+<div id="movieList"></div>
+
+</div><div class="stats">
 <div class="stat">
 <strong id="totalCount">0</strong>
 <span>Нийт гишүүд</span>
@@ -246,6 +256,7 @@ getDocs,
 collection,
 runTransaction,
 setDoc,
+deleteDoc,  
 Timestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -306,6 +317,7 @@ el("adminPanel").hidden = false;
 await loadUsers();
 await loadSettings();
 await loadPayments();
+await loadMovies();  
 }catch(error){
 el("status").textContent = "Админ эрх шалгахад алдаа гарлаа.";
 }
@@ -753,8 +765,119 @@ async function rejectPayment(id){
   }catch(error){
     alert("Алдаа: " + error.message);
   }
+}
+  async function loadMovies(){
 
-}el("saveMovie").onclick = async () => {
+const box = el("movieList");
+box.textContent = "Кино уншиж байна...";
+
+try {
+
+const snap = await getDocs(
+collection(db,"movies")
+);
+
+box.textContent = "";
+
+if(snap.empty){
+box.textContent = "Кино нэмэгдээгүй байна.";
+return;
+}
+
+snap.forEach(item => {
+
+const movie = item.data();
+
+const card = document.createElement("div");
+card.className = "panel";
+
+const title = document.createElement("h3");
+title.textContent = movie.title;
+
+const genre = document.createElement("p");
+genre.textContent = movie.genre;
+
+const status = document.createElement("p");
+
+status.textContent =
+(movie.published ? "🟢 Нийтлэгдсэн" : "⚪ Нуугдсан")
++ " | " +
+(movie.vip ? "👑 VIP кино" : "Үнэгүй кино");
+
+card.append(title, genre, status);
+const publish = document.createElement("button");
+
+publish.textContent = movie.published
+? "👁 Нуух"
+: "🌐 Нийтлэх";
+
+publish.onclick = async () => {
+
+if(!confirm(movie.published
+? "Энэ киног нуух уу?"
+: "Энэ киног нийтлэх үү?")) return;
+
+publish.disabled = true;
+
+try {
+
+await setDoc(doc(db,"movies",item.id),{
+published: !movie.published
+},{merge:true});
+
+await loadMovies();
+
+} catch(error){
+
+alert("Алдаа: " + error.message);
+publish.disabled = false;
+
+}
+
+};
+
+card.appendChild(publish);
+const remove = document.createElement("button");
+
+remove.textContent = "🗑 Устгах";
+remove.className = "danger";
+
+remove.onclick = async () => {
+
+if(!confirm(movie.title + " киног устгах уу?")) return;
+
+remove.disabled = true;
+
+try {
+
+await deleteDoc(doc(db,"movies",item.id));
+
+await loadMovies();
+
+} catch(error){
+
+alert("Алдаа: " + error.message);
+remove.disabled = false;
+
+}
+
+};
+
+card.appendChild(remove);  
+box.appendChild(card);
+
+});
+
+} catch(error){
+
+box.textContent = "Алдаа: " + error.message;
+
+}
+
+}
+
+el("refreshMovies").onclick = loadMovies;
+el("saveMovie").onclick = async () => {
 
 const movie = {
 title: el("movieTitle").value.trim(),
@@ -784,7 +907,7 @@ await setDoc(movieRef, movie);
 
 el("movieResult").textContent =
 "Кино амжилттай нэмэгдлээ.";
-
+await loadMovies();
 [
 "movieTitle",
 "movieGenre",
