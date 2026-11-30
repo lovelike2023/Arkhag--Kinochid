@@ -136,6 +136,9 @@ margin-bottom:5px;
 </select>
 
 <button id="saveMovie">＋ Кино нэмэх</button>
+  <button id="cancelMovieEdit" hidden>
+✕ Засвар цуцлах
+</button>
 
 <p id="movieResult"></p>
 
@@ -276,6 +279,7 @@ const db = getFirestore(app);
 const el = id => document.getElementById(id);
 
 let members = [];
+let editingMovieId = null;
 
 function isVip(data){
 return data.vip === true &&
@@ -837,6 +841,34 @@ publish.disabled = false;
 };
 
 card.appendChild(publish);
+const edit = document.createElement("button");
+
+edit.textContent = "✏️ Засах";
+
+edit.onclick = () => {
+
+el("movieTitle").value = movie.title;
+el("movieGenre").value = movie.genre;
+el("movieDescription").value = movie.description;
+el("moviePoster").value = movie.poster;
+el("movieVideoKey").value = movie.videoKey;
+el("movieCredit").value = movie.credit;
+
+el("movieVip").value = String(movie.vip);
+el("moviePublished").value = String(movie.published);
+
+editingMovieId = item.id;
+
+el("saveMovie").textContent = "💾 Өөрчлөлт хадгалах";
+  el("cancelMovieEdit").hidden = false;
+
+el("movieResult").textContent = "";
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+};
+
+card.appendChild(edit);  
 const remove = document.createElement("button");
 
 remove.textContent = "🗑 Устгах";
@@ -877,6 +909,27 @@ box.textContent = "Алдаа: " + error.message;
 }
 
 el("refreshMovies").onclick = loadMovies;
+  el("cancelMovieEdit").onclick = () => {
+
+editingMovieId = null;
+
+[
+"movieTitle",
+"movieGenre",
+"movieDescription",
+"moviePoster",
+"movieVideoKey",
+"movieCredit"
+].forEach(id => el(id).value = "");
+
+el("movieVip").value = "true";
+el("moviePublished").value = "false";
+
+el("saveMovie").textContent = "＋ Кино нэмэх";
+el("cancelMovieEdit").hidden = true;
+el("movieResult").textContent = "";
+
+};
 el("saveMovie").onclick = async () => {
 
 const movie = {
@@ -901,7 +954,9 @@ el("saveMovie").disabled = true;
 
 try {
 
-const movieRef = doc(collection(db, "movies"));
+const movieRef = editingMovieId
+? doc(db, "movies", editingMovieId)
+: doc(collection(db, "movies"));
 
 await setDoc(movieRef, movie);
 
@@ -919,6 +974,9 @@ await loadMovies();
 
 el("movieVip").value = "true";
 el("moviePublished").value = "false";
+  editingMovieId = null;
+el("saveMovie").textContent = "＋ Кино нэмэх";
+  el("cancelMovieEdit").hidden = true;
 
 } catch (error) {
 
