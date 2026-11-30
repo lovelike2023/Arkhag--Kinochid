@@ -490,7 +490,10 @@ onSnapshot(moviesQuery, snapshot => {
 const movies = snapshot.docs.map(item => ({
 id: item.id,
 ...item.data()
-}));
+})).sort((a, b) =>
+  (b.createdAt?.toMillis?.() || 0) -
+  (a.createdAt?.toMillis?.() || 0)
+);
 
 renderTopMovies(movies);
 renderMovies(movies);
