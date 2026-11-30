@@ -136,7 +136,13 @@ margin-bottom:5px;
 <option value="false">Үнэгүй кино</option>
 </select>
 
-<label>Нийтлэх төлөв</label>
+<label>Онцлох киноны байрлал</label>
+<select id="movieTop">
+  <option value="0">Онцлохгүй</option>
+  <option value="1">TOP 1</option>
+  <option value="2">TOP 2</option>
+  <option value="3">TOP 3</option>
+</select><label>Нийтлэх төлөв</label>
 <select id="moviePublished">
 <option value="false">Нуугдсан</option>
 <option value="true">Нийтлэх</option>
@@ -815,7 +821,13 @@ status.textContent =
 + " | " +
 (movie.vip ? "👑 VIP кино" : "Үнэгүй кино");
 
-card.append(title, genre, status);
+const topInfo = document.createElement("p");
+topInfo.style.color = "#e6b94e";
+topInfo.textContent = movie.top > 0
+  ? "🏆 TOP " + movie.top
+  : "Онцлохгүй";
+
+card.append(title, genre, status, topInfo);
 const publish = document.createElement("button");
 
 publish.textContent = movie.published
@@ -857,6 +869,7 @@ edit.onclick = () => {
 el("movieTitle").value = movie.title;
 el("movieGenre").value = movie.genre;
   el("movieCategory").value = movie.category || "Гадаад";
+  el("movieTop").value = String(movie.top || 0);
 el("movieDescription").value = movie.description;
 el("moviePoster").value = movie.poster;
 el("movieVideoKey").value = movie.videoKey;
@@ -930,6 +943,7 @@ editingMovieId = null;
 "movieCredit"
 ].forEach(id => el(id).value = "");
 el("movieCategory").value = "Монгол";
+el("movieTop").value = "0";
 el("movieVip").value = "true";
 el("moviePublished").value = "false";
 
@@ -944,6 +958,7 @@ const movie = {
 title: el("movieTitle").value.trim(),
 genre: el("movieGenre").value.trim(),
   category: el("movieCategory").value,
+  top: Number(el("movieTop").value),
 description: el("movieDescription").value.trim(),
 poster: el("moviePoster").value.trim(),
 videoKey: el("movieVideoKey").value.trim(),
@@ -967,6 +982,20 @@ const movieRef = editingMovieId
 ? doc(db, "movies", editingMovieId)
 : doc(collection(db, "movies"));
 
+if (movie.top > 0) {
+  const moviesSnap = await getDocs(collection(db, "movies"));
+
+  const duplicate = moviesSnap.docs.find(item =>
+    item.id !== movieRef.id &&
+    item.data().top === movie.top
+  );
+
+  if (duplicate) {
+    alert("TOP " + movie.top + " байрлалд өөр кино байна. Эхлээд тухайн киноны TOP байрлалыг чөлөөлнө үү.");
+    return;
+  }
+}
+
 await setDoc(movieRef, movie);
 
 el("movieResult").textContent =
@@ -981,6 +1010,7 @@ await loadMovies();
 "movieCredit"
 ].forEach(id => el(id).value = "");
 el("movieCategory").value = "Монгол";
+el("movieTop").value = "0";
 el("movieVip").value = "true";
 el("moviePublished").value = "false";
   editingMovieId = null;
