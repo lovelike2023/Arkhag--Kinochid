@@ -1034,6 +1034,84 @@ el("saveMovie").disabled = false;
 }
 
 };
-el("refreshPayments").onclick = loadPayments;</script>
+
+  el("refreshPayments").onclick = loadPayments;
+async function downloadBackup() {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      alert("Нэвтэрнэ үү.");
+      return;
+    }
+
+    const adminSnap = await getDoc(
+      doc(db, "users", user.uid)
+    );
+
+    if (adminSnap.data()?.admin !== true) {
+      alert("Админ эрх шаардлагатай.");
+      return;
+    }
+
+    const backup = {
+      project: "arkhag-kinochid",
+      exportedAt: new Date().toISOString(),
+      collections: {}
+    };
+
+    const names = [
+      "movies",
+      "paymentRequests",
+      "settings",
+      "users"
+    ];
+
+    for (const name of names) {
+      const snap = await getDocs(
+        collection(db, name)
+      );
+
+      backup.collections[name] = snap.docs.map(
+        item => ({
+          id: item.id,
+          data: item.data()
+        })
+      );
+    }
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download =
+      "arkhag-backup-" +
+      new Date().toISOString().slice(0, 10) +
+      ".json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    alert("Нөөц хуулбар бэлтгэгдлээ.");
+
+  } catch (error) {
+    alert("Нөөцлөхөд алдаа гарлаа: " + error.message);
+  }
+}const backupButton = document.createElement("button");
+
+backupButton.textContent = "💾 Нөөц хуулбар татах";
+backupButton.style.margin = "15px 0";
+backupButton.onclick = downloadBackup;
+
+el("adminPanel").appendChild(backupButton);
+</script>
 </body>
 </html>
