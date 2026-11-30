@@ -92,45 +92,23 @@ footer a {
 
 <video id="vipVideo" controls playsinline preload="none"></video>
 <p id="vipMessage">VIP эрх шалгаж байна...</p>
-<h1>Гангийн нулимс</h1>
-<p>Tears of Steel (2012)</p>
+<h1 id="movieTitle">Кино уншиж байна...</h1>
+<p id="movieGenre"></p>
 
-<div class="tags">
-  <span>2012</span>
-  <span>1080p</span>
-  <span>Монгол хадмал</span>
-  <span>12 минут</span>
-  <span>Шинжлэх ухааны уран зөгнөлт</span>
-</div>
+<div class="tags" id="movieTags"></div>
 
 <div class="info">
 <h2>Киноны танилцуулга</h2>
 
-<p>
-Ирээдүйн ертөнцөд хүн төрөлхтөн
-роботын аюултай нүүр тулна.
-Хэсэг эрдэмтэн, дайчид өнгөрсөн
-үеийн алдааг засаж, дэлхийг
-аврахыг оролдоно.
-</p>
+<p id="movieDescription"></p>
 
-<p>
-Эх бүтээл: Blender Foundation<br>
-Лиценз: CC BY 3.0<br>
-Өөрчлөлт: Монгол хадмал нэмсэн.
-</p>
+<p id="movieCredit"></p>
 
 </div>
 </div>
 
 <footer>
-<a href="https://mango.blender.org/">
-Blender Foundation
-</a>
- |
-<a href="https://creativecommons.org/licenses/by/3.0/">
-CC BY 3.0
-</a>
+<div id="movieLicenseLinks"></div>
 <p>АРХАГ КИНОЧИД • Кино ертөнц</p>
 </footer>
 <script type="module">
@@ -141,7 +119,12 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-const firebaseConfig = {
+import {
+  getFirestore,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  const firebaseConfig = {
   apiKey: "AIzaSyDuxDfUT4LAJpC6yD8YWsWjxoMFBUXi3zM",
   authDomain: "arkhag-kinochid.firebaseapp.com",
   projectId: "arkhag-kinochid",
@@ -152,11 +135,47 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
+const movieId = new URLSearchParams(window.location.search).get("id") || "tears-of-steel";
 
 const video = document.getElementById("vipVideo");
 const message = document.getElementById("vipMessage");
 
 video.style.display = "none";
+ async function loadMovie() {
+  const snap = await getDoc(doc(db, "movies", movieId));
+
+  if (!snap.exists() || snap.data().published !== true) {
+    throw new Error("Кино олдсонгүй");
+  }
+
+  const movie = snap.data();
+
+  document.getElementById("movieTitle").textContent = movie.title || "";
+  document.getElementById("movieGenre").textContent = movie.genre || "";
+  document.getElementById("movieDescription").textContent = movie.description || "";
+  document.getElementById("movieCredit").textContent = movie.credit || "";
+
+  const tags = document.getElementById("movieTags");
+  tags.textContent = "";
+
+  const badge = document.createElement("span");
+  badge.textContent = movie.vip !== false ? "👑 VIP" : "ҮНЭГҮЙ";
+  tags.appendChild(badge);
+
+  const licenseLinks = document.getElementById("movieLicenseLinks");
+licenseLinks.textContent = "";
+
+if (movieId === "tears-of-steel") {
+  licenseLinks.innerHTML = '<a href="https://mango.blender.org/">Blender Foundation</a> | <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>';
+}
+
+return movie;
+}
+loadMovie().catch(error => {
+  document.getElementById("movieTitle").textContent = "Кино олдсонгүй";
+  console.error(error);
+});
 
 onAuthStateChanged(auth, async (user) => {
   video.pause();
@@ -179,7 +198,7 @@ onAuthStateChanged(auth, async (user) => {
     const token = await user.getIdToken();
 
     const response = await fetch(
-      "https://arkhag-vip.khishgeeerdenee.workers.dev/",
+      "https://arkhag-vip.khishgeeerdenee.workers.dev/?id=" + encodeURIComponent(movieId),
       {
         headers: {
           Authorization: "Bearer " + token
@@ -204,7 +223,7 @@ onAuthStateChanged(auth, async (user) => {
 
     video.src = data.url;
     video.style.display = "block";
-    message.textContent = "VIP эрх баталгаажлаа. Тавтай үзээрэй!";
+    message.textContent = "Тавтай үзээрэй!";
 
   } catch (error) {
     message.textContent = "Кино ачаалахад алдаа гарлаа.";
