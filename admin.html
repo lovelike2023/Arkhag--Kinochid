@@ -101,7 +101,45 @@ margin-bottom:5px;
 <p id="status">Админ эрх шалгаж байна...</p>
 
 <div id="adminPanel" hidden>
+<div class="panel">
 
+<h2>🎬 Шинэ кино нэмэх</h2>
+
+<label>Киноны нэр</label>
+<input id="movieTitle" type="text">
+
+<label>Киноны төрөл</label>
+<input id="movieGenre" type="text">
+
+<label>Киноны тайлбар</label>
+<input id="movieDescription" type="text">
+
+<label>Постерын нэр эсвэл холбоос</label>
+<input id="moviePoster" type="text">
+
+<label>R2 бичлэгийн файлын нэр</label>
+<input id="movieVideoKey" type="text">
+
+<label>Зохиогчийн эрхийн мэдээлэл</label>
+<input id="movieCredit" type="text">
+
+<label>Киноны эрх</label>
+<select id="movieVip">
+<option value="true">👑 VIP кино</option>
+<option value="false">Үнэгүй кино</option>
+</select>
+
+<label>Нийтлэх төлөв</label>
+<select id="moviePublished">
+<option value="false">Нуугдсан</option>
+<option value="true">Нийтлэх</option>
+</select>
+
+<button id="saveMovie">＋ Кино нэмэх</button>
+
+<p id="movieResult"></p>
+
+</div>
 <div class="stats">
 <div class="stat">
 <strong id="totalCount">0</strong>
@@ -716,7 +754,61 @@ async function rejectPayment(id){
     alert("Алдаа: " + error.message);
   }
 
+}el("saveMovie").onclick = async () => {
+
+const movie = {
+title: el("movieTitle").value.trim(),
+genre: el("movieGenre").value.trim(),
+description: el("movieDescription").value.trim(),
+poster: el("moviePoster").value.trim(),
+videoKey: el("movieVideoKey").value.trim(),
+credit: el("movieCredit").value.trim(),
+vip: el("movieVip").value === "true",
+published: el("moviePublished").value === "true"
+};
+
+if (!movie.title || !movie.genre ||
+!movie.description || !movie.poster ||
+!movie.videoKey || !movie.credit) {
+alert("Бүх мэдээллийг бөглөнө үү.");
+return;
 }
+
+el("saveMovie").disabled = true;
+
+try {
+
+const movieRef = doc(collection(db, "movies"));
+
+await setDoc(movieRef, movie);
+
+el("movieResult").textContent =
+"Кино амжилттай нэмэгдлээ.";
+
+[
+"movieTitle",
+"movieGenre",
+"movieDescription",
+"moviePoster",
+"movieVideoKey",
+"movieCredit"
+].forEach(id => el(id).value = "");
+
+el("movieVip").value = "true";
+el("moviePublished").value = "false";
+
+} catch (error) {
+
+el("movieResult").textContent =
+"Алдаа: " + error.message;
+
+} finally {
+
+el("saveMovie").disabled = false;
+
+}
+
+};
 el("refreshPayments").onclick = loadPayments;</script>
 </body>
 </html>
