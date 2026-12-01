@@ -81,15 +81,60 @@ background:#dfbd69;
 color:#111;
 }
 .hero{
-min-height:310px;
+min-height:350px;
 border:1px solid #8e753d;
 border-radius:20px;
 padding:30px;
 display:flex;
-flex-direction:column;
-align-items:flex-start;
-justify-content:center;
+align-items:center;
+justify-content:space-between;
+gap:25px;
+overflow:hidden;
 background:radial-gradient(ellipse at top right,#72551d,#18140e 55%,#090909);
+}
+
+.hero-content{
+flex:1;
+min-width:0;
+}
+
+.hero-posters{
+flex:1;
+display:flex;
+align-items:center;
+justify-content:center;
+gap:12px;
+min-width:0;
+}
+
+.hero-posters a{
+flex:1;
+min-width:0;
+max-width:170px;
+transition:transform .3s;
+}
+
+.hero-posters a:hover{
+transform:translateY(-8px);
+}
+
+.hero-posters img{
+width:100%;
+aspect-ratio:2/3;
+object-fit:cover;
+border-radius:12px;
+border:1px solid #dfbd69;
+box-shadow:0 8px 25px #000;
+}
+
+@media(max-width:600px){
+.hero{
+flex-direction:column;
+align-items:stretch;
+}
+.hero-posters{
+width:100%;
+}
 }
 .hero h1{
 font-size:clamp(26px,5vw,48px);
@@ -255,10 +300,14 @@ header button{padding:10px;font-size:12px}
 </div>
 
 <section class="hero">
-<div class="tag">ARKHAG KINOCHID</div>
-<h1>КИНО ЕРТӨНЦӨӨР ХАМТДАА</h1>
-<p>Таны дуртай кинонууд нэг дор.</p>
-<button onclick="document.getElementById('films').scrollIntoView()">▶ Кино үзэх</button>
+  <div class="hero-content">
+    <div class="tag">ARKHAG KINOCHID</div>
+    <h1>КИНО ЕРТӨНЦӨӨР ХАМТДАА</h1>
+    <p>Таны дуртай кинонууд нэг дор.</p>
+    <button onclick="document.getElementById('films').scrollIntoView()">▶ Кино үзэх</button>
+  </div>
+
+  <div class="hero-posters" id="heroPosters"></div>
 </section>
 
 <h2>🔥 ТОП 3</h2>
@@ -352,7 +401,31 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-function renderTopMovies(movies) {
+function renderHeroPosters(movies) {
+  const box = document.getElementById("heroPosters");
+  box.textContent = "";
+
+  const featured = movies
+    .filter(m => m.published === true && [1, 2, 3].includes(m.top))
+    .sort((a, b) => a.top - b.top);
+
+  featured.forEach(movie => {
+    const link = document.createElement("a");
+
+    link.href = "watch.html?id=" +
+      encodeURIComponent(movie.id);
+
+    link.title = movie.title;
+
+    const img = document.createElement("img");
+    img.src = movie.poster;
+    img.alt = movie.title;
+
+    link.appendChild(img);
+    box.appendChild(link);
+  });
+}
+  function renderTopMovies(movies) {
 
 const box = document.getElementById("topMovies");
 box.textContent = "";
@@ -498,9 +571,9 @@ id: item.id,
   (a.createdAt?.toMillis?.() || 0)
 );
 
+renderHeroPosters(movies);
 renderTopMovies(movies);
 renderMovies(movies);
-
 }, error => {
 
 console.error("Кино уншихад алдаа:", error);
