@@ -333,7 +333,9 @@ header button{padding:10px;font-size:12px}
     <div class="tag">ARKHAG KINOCHID</div>
     <h1>КИНО ЕРТӨНЦӨӨР ХАМТДАА</h1>
     <p>Таны дуртай кинонууд нэг дор.</p>
+    
     <button onclick="document.getElementById('films').scrollIntoView()">▶ Кино үзэх</button>
+<button id="installAppBtn" onclick="installApp()">📲 Апп суулгах</button>
   </div>
 
   <div class="hero-posters" id="heroPosters"></div>
@@ -634,6 +636,43 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./service-worker.js")
     .then(() => console.log("PWA ready"))
     .catch(error => console.error("PWA error:", error));
+}
+</script>
+<script>
+let deferredPrompt = null;
+
+const installBtn = document.getElementById("installAppBtn");
+
+function hideInstallButton() {
+  installBtn.style.display = "none";
+}
+
+if (
+  window.matchMedia("(display-mode: standalone)").matches ||
+  window.navigator.standalone === true
+) {
+  hideInstallButton();
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredPrompt = event;
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  hideInstallButton();
+});
+
+async function installApp() {
+  if (deferredPrompt) {
+    await deferredPrompt.prompt();
+    deferredPrompt = null;
+  } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    alert("Safari дээр сайтаа нээгээд Share → Add to Home Screen → Add дарна уу.");
+  } else {
+    alert("Chrome цэсний ⋮ товчийг дараад Install app эсвэл Add to Home screen сонгоно уу.");
+  }
 }
 </script>
 </body>
